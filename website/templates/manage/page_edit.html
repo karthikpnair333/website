@@ -1,0 +1,50 @@
+{% extends "manage/base.html" %}
+{% block title %}{% if page %}{{ page.title }}{% else %}പുതിയ പേജ്{% endif %}{% endblock %}
+{% block content %}
+<div class="m-pagehead m-pagehead-row">
+  <div>
+    <h1>{% if page %}<span>✎</span> {{ page.title }}{% else %}<span>＋</span> പുതിയ പേജ്{% endif %}</h1>
+    <p><a href="{% url 'manage-pages' %}">← എല്ലാ പേജുകളും</a>{% if page %} · <a href="{{ page.get_absolute_url }}" target="_blank" rel="noopener">വെബ്സൈറ്റിൽ കാണുക ↗</a>{% endif %}</p>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" class="m-form">
+  {% csrf_token %}
+  <section class="m-box">
+    <h2>പേജിന്റെ വിവരങ്ങൾ</h2>
+    {% if form.non_field_errors %}<div class="m-err">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3 align-items-end">
+      {% for field, col in form.layout %}<div class="{{ col }}">{% include "manage/_field.html" %}</div>{% endfor %}
+    </div>
+  </section>
+
+  {% if page %}
+    {% if table_key %}
+    <div class="m-note">ഈ പേജിൽ കാണിക്കുന്ന പട്ടിക ഇവിടെ മാറ്റാൻ കഴിയില്ല. <a href="{% url 'manage-table' table_key %}">{{ table_title }} മാറ്റാൻ ഇവിടെ അമർത്തുക →</a></div>
+    {% endif %}
+    <section class="m-box">
+      <h2>✍ എഴുത്ത് ഭാഗങ്ങൾ</h2>
+      <p class="m-sub">ഓരോ ഭാഗത്തിനും ഒരു ഉപതലക്കെട്ടും വിവരണവും നൽകാം. ഏറ്റവും താഴെ "പുതിയ ഭാഗം" അമർത്തി കൂടുതൽ ചേർക്കാം.</p>
+      {% with fs=sections %}{% with add_label="പുതിയ ഭാഗം" %}{% include "manage/_formset.html" %}{% endwith %}{% endwith %}
+    </section>
+    <section class="m-box">
+      <h2>🖼 ഫോട്ടോകൾ</h2>
+      <p class="m-sub">വലിയ ഫോട്ടോകൾ തനിയെ ചെറുതാക്കി സേവ് ചെയ്യും. ഒഴിവാക്കാൻ "സൈറ്റിൽ കാണിക്കുക" ടിക്ക് മാറ്റുക.</p>
+      {% with fs=photos %}{% with add_label="പുതിയ ഫോട്ടോ" %}{% include "manage/_formset.html" %}{% endwith %}{% endwith %}
+    </section>
+  {% else %}
+    <p class="m-sub">ആദ്യം പേജ് ഉണ്ടാക്കുക. തുടർന്ന് അതിൽ എഴുത്തും ഫോട്ടോകളും ചേർക്കാം.</p>
+  {% endif %}
+
+  <div class="m-savebar">
+    <span class="m-savehint">മാറ്റം വരുത്തിയ ശേഷം സേവ് ചെയ്യുക</span>
+    <button type="submit" class="btn m-save">💾 {% if page %}സേവ് ചെയ്യുക{% else %}പേജ് ഉണ്ടാക്കുക{% endif %}</button>
+  </div>
+</form>
+
+{% if can_delete %}
+<form method="post" action="{% url 'manage-page-delete' page.pk %}" class="m-danger" onsubmit="return confirm('ഈ പേജ് എന്നെന്നേക്കുമായി നീക്കം ചെയ്യട്ടെ? മറച്ചുവെക്കാൻ മാത്രമാണെങ്കിൽ \'സൈറ്റിൽ കാണിക്കുക\' ടിക്ക് മാറ്റിയാൽ മതി.')">
+  {% csrf_token %}
+  <button type="submit">🗑 ഈ പേജ് നീക്കം ചെയ്യുക</button>
+</form>
+{% endif %}
+{% endblock %}

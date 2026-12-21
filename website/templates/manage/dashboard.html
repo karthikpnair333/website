@@ -1,0 +1,63 @@
+{% extends "manage/base.html" %}
+{% block title %}ഡാഷ്ബോർഡ്{% endblock %}
+{% block content %}
+<section class="m-hero">
+  <div>
+    <h1>നമസ്കാരം, {{ user.username }} 🙏</h1>
+    <p>വെബ്സൈറ്റിലെ വിവരങ്ങൾ ഇവിടെനിന്ന് മാറ്റാം. താഴെ ഒരു കാർഡ് തിരഞ്ഞെടുക്കുക. സേവ് ചെയ്താൽ ഉടൻ വെബ്സൈറ്റിൽ കാണാം.</p>
+  </div>
+  <div class="m-hero-actions">
+    <a class="btn m-btn-light" href="{% url 'home' %}" target="_blank" rel="noopener">🌐 വെബ്സൈറ്റ് കാണുക</a>
+    <a class="m-chip {% if site.show_credit %}m-chip-on{% endif %}" href="{% url 'manage-site' %}">ക്രെഡിറ്റ് ബട്ടൺ: {% if site.show_credit %}ഓൺ{% else %}ഓഫ്{% endif %}</a>
+  </div>
+</section>
+
+{% if can_notice %}
+<section class="m-box m-quick">
+  <h2>📢 പുതിയ അറിയിപ്പ് വേഗത്തിൽ ചേർക്കാം</h2>
+  <form method="post" action="{% url 'manage-quick-notice' %}" class="row g-3 align-items-end">
+    {% csrf_token %}
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="qn-message">അറിയിപ്പ്</label>
+      <input class="form-control" id="qn-message" name="message" required placeholder="ഉദാ: ഈ ശനിയാഴ്ച നട രാവിലെ 6 മണിക്ക് തുറക്കും">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="qn-until">ഈ തീയതി വരെ (വേണമെങ്കിൽ)</label>
+      <input class="form-control" type="date" id="qn-until" name="show_until">
+    </div>
+    <div class="col-6 col-md-3"><button type="submit" class="btn m-save w-100">ചേർക്കുക</button></div>
+  </form>
+</section>
+{% endif %}
+
+{% if stale_events %}
+<div class="m-note">
+  <strong>📅 തീയതി പുതുക്കാൻ:</strong> ഈ വിശേഷങ്ങൾക്ക് ഇപ്പോൾ തീയതി ഇല്ല (കഴിഞ്ഞുപോയി അല്ലെങ്കിൽ നൽകിയിട്ടില്ല).
+  {% for e in stale_events %}<span class="m-pill">{{ e.title }}</span>{% endfor %}
+  <a href="{% url 'manage-table' 'events' %}">തീയതി നൽകാം →</a>
+</div>
+{% endif %}
+
+<div class="m-grid">
+  {% for c in cards %}
+  <a class="m-card" href="{{ c.url }}">
+    <span class="m-ico">{{ c.icon }}</span>
+    <span class="m-card-t">{{ c.title }}</span>
+    <span class="m-card-d">{{ c.short }}</span>
+    {% if c.count %}<span class="m-count">{{ c.count }} {% if c.new %}പുതിയത്{% else %}എണ്ണം{% endif %}</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% if not cards %}
+<div class="m-note">ഈ അക്കൗണ്ടിന് എഡിറ്റ് ചെയ്യാനുള്ള അനുമതി ഇല്ല. സൈറ്റ് ഉടമയോട് "വെബ്സൈറ്റ് എഡിറ്റർ" ഗ്രൂപ്പ് ചേർക്കാൻ ആവശ്യപ്പെടുക.</div>
+{% endif %}
+
+<section class="m-box m-tips">
+  <h2>💡 ഓർക്കാൻ</h2>
+  <ul>
+    <li><strong>സേവ് ചെയ്യുക:</strong> ഓരോ പേജിന്റെയും താഴെയുള്ള "സേവ് ചെയ്യുക" ബട്ടൺ അമർത്തിയാൽ മാത്രമേ മാറ്റം വെബ്സൈറ്റിൽ വരൂ.</li>
+    <li><strong>മറയ്ക്കാൻ:</strong> ഒന്നും നീക്കം ചെയ്യാതെ, "സൈറ്റിൽ കാണിക്കുക" ടിക്ക് മാറ്റിയാൽ മതി.</li>
+    <li><strong>ക്രമം:</strong> "ക്രമം" എന്ന നമ്പർ ചെറുതാണെങ്കിൽ ആദ്യം കാണിക്കും.</li>
+  </ul>
+</section>
+{% endblock %}

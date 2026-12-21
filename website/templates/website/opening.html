@@ -1,0 +1,10 @@
+<div class="opening opening-{{ intro }}" id="opening">
+  {% if not previewing %}<script>try{if(sessionStorage.getItem('opened'))document.getElementById('opening').remove();else sessionStorage.setItem('opened','1')}catch(e){}</script>{% endif %}
+  {% if intro == "flower" %}<div class="petals" aria-hidden="true">{% for n in "123456789012345678901234" %}<i></i>{% endfor %}</div>{% endif %}
+  <div class="opening-ring">{% if site.logo %}<img src="{{ site.logo.url }}" alt="">{% endif %}</div>
+  <p class="opening-name">{{ site.name }}</p>
+  <p class="opening-text">{{ site.intro_text }}</p>
+  {% if intro == "lamp" %}<div class="lamps" aria-hidden="true">{% for n in "12345" %}<span><b></b></span>{% endfor %}</div>{% endif %}
+  {% if intro == "door" %}<div class="door door-left" aria-hidden="true"></div><div class="door door-right" aria-hidden="true"></div>{% endif %}
+  <button type="button" onclick="document.getElementById('opening').remove()">{{ site.skip_label }}</button>
+</div>

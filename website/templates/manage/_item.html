@@ -1,0 +1,11 @@
+<div class="m-item{% if not form.instance.pk %} m-new{% endif %}">
+  {% for h in form.hidden_fields %}{{ h }}{% endfor %}
+  {% if not form.instance.pk %}<span class="m-tag">+ പുതിയത്</span>{% endif %}
+  {% if form.non_field_errors %}<div class="m-err">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3 align-items-end">
+    {% for field, col in form.layout %}
+    <div class="{{ col }}">{% include "manage/_field.html" %}</div>
+    {% endfor %}
+  </div>
+  {% if form.DELETE and form.instance.pk %}<label class="m-del">{{ form.DELETE }}<span>🗑 ഇത് നീക്കം ചെയ്യുക (സേവ് ചെയ്യുമ്പോൾ)</span></label>{% endif %}
+</div>

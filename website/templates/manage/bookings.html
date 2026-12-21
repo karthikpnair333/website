@@ -1,0 +1,46 @@
+{% extends "manage/base.html" %}
+{% block title %}ഓൺലൈൻ ബുക്കിംഗുകൾ{% endblock %}
+{% block content %}
+<div class="m-pagehead">
+  <h1><span>🧾</span> ഓൺലൈൻ ബുക്കിംഗുകൾ{% if new_count %} <span class="m-pill">{{ new_count }} പുതിയത്</span>{% endif %}</h1>
+  <p>ഭക്തർ സൈറ്റിൽ നൽകിയ ബുക്കിംഗുകൾ. ആകെ തുക നൽകി "സ്ഥിരീകരിച്ചു" ആക്കിയ ശേഷം "WhatsApp-ൽ ബിൽ അയയ്ക്കുക" അമർത്തുക. WhatsApp തുറന്ന് ബിൽ എഴുതിയിരിക്കുന്നത് കാണാം, അവിടെ Send അമർത്തിയാൽ മാത്രമേ സന്ദേശം പോകൂ.</p>
+</div>
+<form method="get" action="{% url 'manage-booking-search' %}" class="m-item d-flex gap-2 mb-3"><input class="form-control" name="q" placeholder="Booking number / name" value="{{ q }}"><button class="btn m-save">Search Booking/Bill</button></form>
+<form method="get" class="m-box row g-2 align-items-end mb-3">
+  <div class="col-12 col-md-5"><label class="form-label" for="q">തിരയുക (പേര്, ഫോൺ, വഴിപാട്)</label><input class="form-control" id="q" name="q" value="{{ q }}"></div>
+  <div class="col-8 col-md-4"><label class="form-label" for="st">സ്ഥിതി</label>
+    <select class="form-select" id="st" name="status"><option value="">എല്ലാം</option>{% for v, l in statuses %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-4 col-md-3"><button class="btn m-save w-100" type="submit">കാണിക്കുക</button></div>
+</form>
+
+{% for b in rows %}
+<div class="m-item">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div><strong>{{ b.bill_no }} · {{ b.name }}</strong>{% if b.nakshatra %} <small>({{ b.nakshatra }})</small>{% endif %}<br>
+      <small>📱 {{ b.phone }} · {{ b.created_at|date:"d-m-Y H:i" }}{% if b.preferred_date %} · വഴിപാട് തീയതി {{ b.preferred_date|date:"d-m-Y" }}{% endif %}</small></div>
+    <div class="text-end"><span class="m-pill">{{ b.get_status_display }}</span>{% if b.bill_sent_at %}<br><small>ബിൽ അയച്ചു {{ b.bill_sent_at|date:"d-m-Y H:i" }}</small>{% endif %}</div>
+  </div>
+  <p class="my-2">{{ b.items|linebreaksbr }}</p>
+  <p class="mb-2"><strong>{% if b.amount is not None %}{{ site.currency_symbol }}{{ b.amount_text }}{% else %}<span class="text-danger">ആകെ തുക നൽകിയിട്ടില്ല</span>{% endif %}</strong></p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'manage-booking' b.pk %}">✎ തിരുത്തുക / തുക നൽകുക</a>
+    {% if b.status == "new" %}
+    <form method="post" action="{% url 'manage-booking-status' b.pk %}">{% csrf_token %}<input type="hidden" name="status" value="confirmed"><button class="btn btn-sm btn-outline-success">✔ സ്ഥിരീകരിക്കുക</button></form>
+    {% endif %}
+    {% if b.status == "confirmed" %}
+    <form method="post" action="{% url 'manage-booking-status' b.pk %}">{% csrf_token %}<input type="hidden" name="status" value="paid"><button class="btn btn-sm btn-outline-success">₹ പണം ലഭിച്ചു</button></form>
+    {% endif %}
+    {% if b.status != "cancelled" %}
+    <form method="post" action="{% url 'manage-booking-status' b.pk %}" onsubmit="return confirm('റദ്ദാക്കണോ?')">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn btn-sm btn-outline-danger">റദ്ദാക്കുക</button></form>
+    {% endif %}
+    {% if b.has_bill %}
+    <form method="post" action="{% url 'manage-booking-send' b.pk %}" target="_blank">{% csrf_token %}<button class="btn btn-sm btn-wa">💬 WhatsApp-ൽ ബിൽ അയയ്ക്കുക</button></form>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'booking-bill' b.token %}" target="_blank">🖨 ബിൽ</a>
+    {% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="m-note">ബുക്കിംഗുകൾ ഇല്ല.</div>
+{% endfor %}
+{% endblock %}
+

@@ -1,0 +1,16 @@
+{% extends "manage/base.html" %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="m-pagehead">
+  <h1><span>{{ cfg.icon }}</span> {{ cfg.title }}</h1>
+  <p>{{ cfg.blurb }}</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="m-form">
+  {% csrf_token %}
+  {% with fs=formset %}{% with add_label=cfg.add %}{% include "manage/_formset.html" %}{% endwith %}{% endwith %}
+  <div class="m-savebar">
+    <span class="m-savehint">മാറ്റം വരുത്തിയ ശേഷം സേവ് ചെയ്യുക</span>
+    <button type="submit" class="btn m-save">💾 സേവ് ചെയ്യുക</button>
+  </div>
+</form>
+{% endblock %}

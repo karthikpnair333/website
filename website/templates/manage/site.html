@@ -1,0 +1,30 @@
+{% extends "manage/base.html" %}
+{% block title %}ക്ഷേത്ര വിവരങ്ങൾ{% endblock %}
+{% block content %}
+<div class="m-pagehead">
+  <h1><span>🛕</span> ക്ഷേത്ര വിവരങ്ങളും ഡിസൈനും</h1>
+  <p>പേര്, ചിത്രങ്ങൾ, വിലാസം, മാപ്പ്, ബാങ്ക് വിവരം, നിറങ്ങൾ, ക്രെഡിറ്റ് ബട്ടൺ എന്നിവ.</p>
+</div>
+<form method="post" enctype="multipart/form-data" class="m-form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="m-err">{{ form.non_field_errors }}</div>{% endif %}
+  {% for title, items in groups %}
+  <section class="m-box">
+    <h2>{{ title }}</h2>
+    <div class="row g-3 align-items-end">
+      {% for field, col in items %}<div class="{{ col }}">{% include "manage/_field.html" %}</div>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <details class="m-box m-details">
+    <summary>⚙ വെബ്സൈറ്റിലെ ചെറിയ വാക്കുകളും ബട്ടൺ പേരുകളും (ആവശ്യമെങ്കിൽ മാത്രം)</summary>
+    <div class="row g-3 align-items-end mt-1">
+      {% for field, col in labels %}<div class="{{ col }}">{% include "manage/_field.html" %}</div>{% endfor %}
+    </div>
+  </details>
+  <div class="m-savebar">
+    <span class="m-savehint">മാറ്റം വരുത്തിയ ശേഷം സേവ് ചെയ്യുക</span>
+    <button type="submit" class="btn m-save">💾 സേവ് ചെയ്യുക</button>
+  </div>
+</form>
+{% endblock %}

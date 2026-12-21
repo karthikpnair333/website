@@ -1,0 +1,13 @@
+{% extends "manage/base.html" %}
+{% block title %}{{ b.bill_no }}{% endblock %}
+{% block content %}
+<div class="m-pagehead"><h1><span>🧾</span> {{ b.bill_no }} · {{ b.name }}</h1>
+  <p>ആകെ തുക ഇവിടെ നൽകുക (വഴിപാടിന് നിരക്ക് ഇല്ലെങ്കിൽ ഇത് ഒഴിഞ്ഞിരിക്കും). സ്ഥിതി "സ്ഥിരീകരിച്ചു" ആക്കിയാൽ ബിൽ അയയ്ക്കാം.</p></div>
+<form method="post" class="m-form">
+  {% csrf_token %}
+  <div class="m-item"><div class="row g-3">
+    {% for field, col in form.layout %}<div class="{{ col }}">{% include "manage/_field.html" %}</div>{% endfor %}
+  </div></div>
+  <div class="m-savebar"><a href="{% url 'manage-bookings' %}">← തിരികെ</a><button type="submit" class="btn m-save">💾 സേവ് ചെയ്യുക</button></div>
+</form>
+{% endblock %}

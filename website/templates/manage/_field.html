@@ -1,0 +1,9 @@
+{% if field.field.widget.input_type == "checkbox" %}
+<label class="m-switch" for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>
+{% else %}
+<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+{% if field.field.widget.input_type == "file" %}{% if field.initial.name %}<img class="m-thumb" src="{{ field.initial.url }}" alt="">{% endif %}{% endif %}
+{{ field }}
+{% endif %}
+{% if field.help_text %}<div class="m-help">{{ field.help_text }}</div>{% endif %}
+{% for e in field.errors %}<div class="m-err">{{ e }}</div>{% endfor %}

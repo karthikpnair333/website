@@ -1,0 +1,25 @@
+{% extends "website/base.html" %}
+{% load website_tags %}
+{% block content %}
+<div class="container content">
+  <h1>{{ site.booking_menu_label }}</h1>
+  <div class="intro"><p>വഴിപാട് ബുക്ക് ചെയ്യാൻ താഴെയുള്ള വിവരങ്ങൾ നൽകുക. ക്ഷേത്രം ബുക്കിംഗ് സ്ഥിരീകരിച്ച ശേഷം ബിൽ താങ്കളുടെ WhatsApp-ലേക്ക് അയയ്ക്കും.</p></div>
+  {% wa_link as wa %}{% if wa %}<p><a class="btn btn-wa" href="{{ wa }}" target="_blank" rel="noopener">{{ site.whatsapp_label }}</a></p>{% endif %}
+  <form method="post" class="block booking-form" novalidate>
+    {% csrf_token %}
+    {{ form.website }}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      {% for f in form.visible_fields %}
+      <div class="{% if f.name == 'offerings' or f.name == 'address' or f.name == 'other' %}col-12{% else %}col-md-6{% endif %}">
+        <label class="form-label fw-bold" for="{{ f.id_for_label }}">{{ f.label }}</label>
+        {% if f.name == 'offerings' %}<div class="offering-checks">{{ f }}</div>{% else %}{{ f }}{% endif %}
+        {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}
+        {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-temple mt-3">ബുക്കിംഗ് അഭ്യർത്ഥന അയയ്ക്കുക</button>
+  </form>
+</div>
+{% endblock %}

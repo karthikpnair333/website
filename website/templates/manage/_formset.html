@@ -1,0 +1,9 @@
+<div class="m-rows" data-prefix="{{ fs.prefix }}">
+  {{ fs.management_form }}
+  {% if fs.non_form_errors %}<div class="m-err">{{ fs.non_form_errors }}</div>{% endif %}
+  <div class="m-list">
+    {% for form in fs %}{% include "manage/_item.html" %}{% endfor %}
+  </div>
+  <template class="m-empty">{% with form=fs.empty_form %}{% include "manage/_item.html" %}{% endwith %}</template>
+  <button type="button" class="m-add">＋ {{ add_label }}</button>
+</div>

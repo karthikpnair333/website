@@ -1,0 +1,34 @@
+{% extends "website/base.html" %}
+{% block content %}
+<div class="container content">
+  {% if b.status == "cancelled" %}
+  <div class="notice">ഈ ബുക്കിംഗ് റദ്ദാക്കിയിരിക്കുന്നു.</div>
+  {% elif b.has_bill %}
+  <div class="notice no-print">താങ്കളുടെ ബുക്കിംഗ് സ്ഥിരീകരിച്ചിരിക്കുന്നു. ഈ പേജ് പ്രിന്റ് ചെയ്യുകയോ സൂക്ഷിക്കുകയോ ചെയ്യാം.</div>
+  {% else %}
+  <div class="notice no-print"><strong>ബുക്കിംഗ് അഭ്യർത്ഥന ലഭിച്ചു.</strong> ക്ഷേത്രം സ്ഥിരീകരിച്ച ശേഷം തുക ഉൾപ്പെടെയുള്ള ബിൽ താങ്കളുടെ WhatsApp നമ്പറിലേക്ക് അയയ്ക്കും. ഈ പേജിന്റെ ലിങ്ക് സൂക്ഷിച്ചാൽ പിന്നീട് സ്ഥിതി അറിയാം.</div>
+  {% endif %}
+
+  <section class="block bill">
+    <h1 class="text-center">{{ site.name }}</h1>
+    <p class="text-center mb-3">{{ site.place }}</p>
+    <h2 class="text-center">{% if b.has_bill %}ബിൽ{% else %}ബുക്കിംഗ് അഭ്യർത്ഥന{% endif %} – {{ b.bill_no }}</h2>
+    <table class="table">
+      <tr><td>തീയതി</td><td>{{ b.created_at|date:"d-m-Y" }}</td></tr>
+      <tr><td>പേര്</td><td>{{ b.name }}</td></tr>
+      {% if b.nakshatra %}<tr><td>നക്ഷത്രം</td><td>{{ b.nakshatra }}</td></tr>{% endif %}
+      {% if b.preferred_date %}<tr><td>വഴിപാട് തീയതി</td><td>{{ b.preferred_date|date:"d-m-Y" }}</td></tr>{% endif %}
+      <tr><td>വഴിപാടുകൾ</td><td>{{ b.items|linebreaksbr }}</td></tr>
+      {% if b.amount is not None %}<tr><td>ആകെ</td><td class="fw-bold">{{ site.currency_symbol }}{{ b.amount_text }}</td></tr>{% endif %}
+      <tr><td>സ്ഥിതി</td><td>{{ b.get_status_display }}</td></tr>
+    </table>
+    <p class="text-center mb-0">{{ site.whatsapp_bill_footer }}</p>
+    {% if payment_qr %}<div class="text-center mt-3"><p><strong>ഈ തുകയ്ക്കുള്ള UPI QR</strong></p><img class="payment-qr" alt="UPI payment QR" src="{{ payment_qr }}"></div>{% endif %}
+  </section>
+
+  <p class="no-print d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-temple" onclick="window.print()">🖨 പ്രിന്റ്</button>
+    {% if wa_to_temple %}<a class="btn btn-wa" href="{{ wa_to_temple }}" target="_blank" rel="noopener">ക്ഷേത്രത്തിന് WhatsApp-ൽ അറിയിക്കുക</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "manage/base.html" %}
+{% block title %}പേജുകൾ{% endblock %}
+{% block content %}
+<div class="m-pagehead m-pagehead-row">
+  <div>
+    <h1><span>📄</span> പേജുകളും എഴുത്തും</h1>
+    <p>ഒരു പേജ് തിരഞ്ഞെടുത്ത് അതിലെ എഴുത്തും ഫോട്ടോകളും മാറ്റാം.</p>
+  </div>
+  {% if can_add %}<a class="btn m-save" href="{% url 'manage-page-new' %}">＋ പുതിയ പേജ്</a>{% endif %}
+</div>
+<div class="m-list">
+  {% for p in pages %}
+  <div class="m-item m-pagerow">
+    <div class="m-pagerow-main">
+      <strong>{{ p.title }}</strong>
+      <small>മെനുവിൽ: {{ p.menu_title }} · {{ p.get_kind_display }}{% if not p.published %} · <span class="m-hidden">മറച്ചിരിക്കുന്നു</span>{% endif %}</small>
+    </div>
+    <div class="m-pagerow-actions">
+      <a class="btn m-btn-line" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">കാണുക ↗</a>
+      <a class="btn m-save" href="{% url 'manage-page' p.pk %}">✎ തിരുത്തുക</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
