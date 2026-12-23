@@ -171,6 +171,7 @@ SITE_GROUPS = [
     ("🏦 ബാങ്ക് / UPI വിവരം", ["show_bank", "bank_name", "bank_account", "bank_ifsc", "upi_id"]),
     ("🎨 നിറങ്ങൾ", COLOURS),
     ("✨ തുടക്ക ആനിമേഷനിലെ വാചകം", ["intro_text"]),
+    ("👤 ഭക്ത മെനു / കലണ്ടർ", ["show_devotee_bookings", "show_devotee_settings", "show_devotee_contact", "show_temple_calendar"]),
     ("💬 WhatsApp-ഉം ഓൺലൈൻ ബുക്കിംഗും", ["whatsapp_number", "online_booking", "booking_menu_label", "whatsapp_label",
                                           "whatsapp_message", "whatsapp_bill_intro", "whatsapp_bill_footer"]),
     ("🏷 ക്രെഡിറ്റ് ബട്ടൺ", ["show_credit", "credit_label", "credit_name", "credit_url"]),
@@ -445,6 +446,10 @@ def booking_status(request, pk):
         entry.status = new
         entry.save(update_fields=["status"])
         messages.success(request, f"{entry.bill_no}: {entry.get_status_display()}")
+        if new == "verified" and request.POST.get("send_whatsapp") == "1":
+            site = SiteSettings.objects.first() or SiteSettings()
+            bill_url = request.build_absolute_uri(reverse("booking-bill", args=[entry.token]))
+            return redirect(whatsapp.link(entry.phone, whatsapp.bill_text(site, entry, bill_url)))
     return redirect(request.POST.get("next") or "manage-bookings")
 
 

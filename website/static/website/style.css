@@ -12,6 +12,7 @@ a{color:var(--primary)}
 .menu{list-style:none;display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:0;padding-bottom:.6rem}
 .menu a{display:block;color:#fff;text-decoration:none;padding:.25rem .8rem;border-radius:20px}
 .menu a:hover,.menu a.active{background:var(--accent);color:#2b1a12}
+.devotee-menu details{position:relative}.devotee-menu summary{cursor:pointer;color:#fff;padding:.25rem .8rem}.devotee-dropdown{position:absolute;right:0;top:100%;z-index:20;min-width:190px;background:#fff;border:1px solid var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.2)}.devotee-dropdown a{display:block!important;color:var(--primary)!important;border-radius:0!important;padding:.5rem .8rem}.devotee-dropdown a:hover{background:var(--accent)!important;color:#2b1a12!important}
 .hero{background:linear-gradient(var(--primary),#2b0d07);color:#fff;padding:2.5rem 0}
 .hero h1{color:var(--accent);font-size:clamp(1.7rem,5vw,2.6rem)}
 .hero img{max-width:100%;max-height:420px;border:4px solid var(--accent);border-radius:180px 180px 12px 12px}

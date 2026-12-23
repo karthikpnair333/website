@@ -28,7 +28,9 @@
 
   <p class="no-print d-flex flex-wrap gap-2">
     <button type="button" class="btn btn-temple" onclick="window.print()">🖨 പ്രിന്റ്</button>
-    {% if wa_to_temple %}<a class="btn btn-wa" href="{{ wa_to_temple }}" target="_blank" rel="noopener">ക്ഷേത്രത്തിന് WhatsApp-ൽ അറിയിക്കുക</a>{% endif %}
+    {% if user.is_staff %}
+      {% if b.status == "pending" %}<form method="post" action="{% url 'manage-booking-status' b.pk %}" target="_blank">{% csrf_token %}<input type="hidden" name="status" value="verified"><input type="hidden" name="send_whatsapp" value="1"><button class="btn btn-temple" type="submit">Confirm Booking &amp; Open WhatsApp</button></form>{% endif %}
+    {% elif wa_to_temple %}<a class="btn btn-wa" href="{{ wa_to_temple }}" target="_blank" rel="noopener">ക്ഷേത്രത്തിന് WhatsApp-ൽ അറിയിക്കുക</a>{% endif %}
   </p>
 </div>
 {% endblock %}

@@ -78,6 +78,10 @@ class SiteSettings(models.Model):
     credit_url = models.URLField("ക്രെഡിറ്റ് ബട്ടണിന്റെ ലിങ്ക് (hyperlink)", blank=True)
 
     online_booking = models.BooleanField("ഓൺലൈൻ വഴിപാട് ബുക്കിംഗ് ഫോം കാണിക്കുക", default=True)
+    show_devotee_bookings = models.BooleanField("ഭക്തി: My Bookings കാണിക്കുക", default=True)
+    show_devotee_settings = models.BooleanField("ഭക്തി: Account Settings കാണിക്കുക", default=True)
+    show_devotee_contact = models.BooleanField("ഭക്തി: Contact Details കാണിക്കുക", default=True)
+    show_temple_calendar = models.BooleanField("ടെംപിൾ കലണ്ടർ കാണിക്കുക", default=True)
     booking_menu_label = text("മെനു: ബുക്കിംഗ്", "വഴിപാട് ബുക്കിംഗ്", 60)
     whatsapp_number = models.CharField(
         "ക്ഷേത്രത്തിന്റെ WhatsApp നമ്പർ", max_length=20, blank=True, validators=[phone_chars],
@@ -273,6 +277,8 @@ class Booking(models.Model):
     STATUS = [("pending", "Pending / കാത്തിരിക്കുന്നു"), ("paid", "Paid / പണം ലഭിച്ചു"),
               ("verified", "Verified / സ്ഥിരീകരിച്ചു"), ("cancelled", "റദ്ദാക്കി")]
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    devotee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="temple_bookings", verbose_name="ഭക്ത അക്കൗണ്ട്")
     created_at = models.DateTimeField("ബുക്ക് ചെയ്ത സമയം", default=timezone.now)
     name = models.CharField("പേര്", max_length=150)
     phone = models.CharField("WhatsApp നമ്പർ", max_length=15,
@@ -296,7 +302,7 @@ class Booking(models.Model):
 
     @property
     def bill_no(self):
-        return f"B{self.pk:05d}" if self.pk else ""
+        return f"CHK{self.pk:03d}" if self.pk else ""
 
     @property
     def has_bill(self):
@@ -321,6 +327,7 @@ class DevoteeProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="devotee_profile")
     name = models.CharField("പേര്", max_length=150)
     age = models.PositiveSmallIntegerField("പ്രായം", null=True, blank=True)
+    date_of_birth = models.DateField("ജനന തീയതി", null=True, blank=True)
     nakshatra = models.CharField("നക്ഷത്രം", max_length=60, blank=True)
     address = models.TextField("വിലാസം", blank=True)
     phone = models.CharField("ഫോൺ നമ്പർ", max_length=20, blank=True)

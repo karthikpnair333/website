@@ -27,7 +27,14 @@
     <ul class="container menu">
       {% for item in menu %}<li><a href="{{ item.get_absolute_url }}" {% if item.id == page.id %}class="active" aria-current="page"{% endif %}>{{ item.menu_title }}</a></li>{% endfor %}
       {% if site.online_booking %}<li><a href="{% url 'booking' %}" {% if request.resolver_match.url_name == 'booking' %}class="active"{% endif %}>{{ site.booking_menu_label }}</a></li>{% endif %}
-      <li class="ms-auto"><a href="{% url 'manage-home' %}" class="staff-link">{% if user.is_staff %}{{ site.admin_label }}{% else %}{{ site.login_label }}{% endif %}</a></li>
+      {% if user.is_staff %}
+        <li class="ms-auto"><a href="{% url 'manage-home' %}" class="staff-link">{{ site.admin_label }}</a></li>
+      {% elif user.is_authenticated %}
+        <li class="ms-auto devotee-menu"><details><summary>{{ user.devotee_profile.name|default:user.username }}</summary><div class="devotee-dropdown">{% if site.show_devotee_bookings %}<a href="{% url 'my-bookings' %}">എന്റെ ബുക്കിംഗുകൾ</a>{% endif %}{% if site.show_devotee_settings %}<a href="{% url 'account-settings' %}">Account Settings</a>{% endif %}{% if site.show_devotee_contact %}<a href="{% url 'account-settings' %}#contact-details">Contact Details</a>{% endif %}{% if site.show_temple_calendar %}<a href="{% url 'temple-calendar' %}">Temple Calendar</a>{% endif %}<a href="{% url 'devotee-logout' %}">ലോഗൗട്ട്</a></div></details></li>
+      {% else %}
+        <li class="ms-auto"><a href="{% url 'manage-home' %}" class="staff-link">{{ site.login_label }}</a></li>
+        <li><a href="{% url 'devotee-login' %}">ഭക്ത ലോഗിൻ</a><a href="{% url 'devotee-signup' %}">സൈൻ അപ്പ്</a></li>
+      {% endif %}
     </ul>
   </nav>
 </header>
